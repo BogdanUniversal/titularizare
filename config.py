@@ -1,50 +1,40 @@
 # Configuration file for titularizare scraper
-# Define multiple URLs to scrape
+# Automatically reads state codes from state_codes.csv and generates configurations for all pages
 
-SCRAPE_CONFIG = [
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/CJ/pvcp4a/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'CLUJ - LIMBA ENGLEZA > 4 ani'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/CJ/pvmm4a/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'CLUJ - LIMBA ENGLEZA < 4 ani'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/CJ/pi/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'CLUJ - LIMBA ENGLEZA INCOMPLETE'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/VL/pvcp4a/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'VALCEA - LIMBA ENGLEZA > 4 ani'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/VL/pvmm4a/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'VALCEA - LIMBA ENGLEZA < 4 ani'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/VL/pi/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'VALCEA - LIMBA ENGLEZA INCOMPLETE'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/B/pvcp4a/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'BUCURESTI - LIMBA ENGLEZA > 4 ani'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/B/pvmm4a/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'BUCURESTI - LIMBA ENGLEZA < 4 ani'
-    },
-    {
-        'base_url': 'https://titularizare.edu.ro/2026/generated/files/j/B/pi/page_{}.html',
-        'keyword': 'LIMBA ENGLEZA',
-        'sheet_name': 'BUCURESTI - LIMBA ENGLEZA INCOMPLETE'
-    },
-]
+import csv
+
+# Page type mappings
+PAGE_TYPES = {
+    "pct_lud": "complet nedeterminat",
+    "pct_in_lud": "incomplet nedeterminat",
+    "pcnt_lud": "complet determinat",
+}
+
+def generate_scrape_config():
+    """Generate SCRAPE_CONFIG by reading state codes from CSV"""
+    config = []
+    
+    try:
+        with open('state_codes.csv', 'r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            states = list(reader)
+    except FileNotFoundError:
+        print("Warning: state_codes.csv not found")
+        return config
+    
+    # Generate configuration for each state and page type
+    for state in states:
+        state_code = state['cod'].strip()
+        state_name = state['județ'].strip()
+        
+        for page_type_key, page_type_name in PAGE_TYPES.items():
+            config.append({
+                "state_code": state_code,
+                "state_name": state_name,
+                "page_type": page_type_key,
+                "page_type_name": page_type_name,
+            })
+    
+    return config
+
+SCRAPE_CONFIG = generate_scrape_config()
